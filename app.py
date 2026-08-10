@@ -383,6 +383,12 @@ def evaluate_supervisor(eval_token):
         conn.close()
         return render_template('supervisor_eval.html', invalid_token=True)
 
+    # Anti-Fraud Security Control: Block logged-in student from evaluating themselves
+    if session.get('user_role') == 'student' and session.get('user_id') == placement['student_id']:
+        conn.close()
+        flash('🔒 SECURITY ALERT: Self-evaluation is strictly prohibited! You cannot complete the field supervisor assessment for yourself.', 'danger')
+        return redirect(url_for('student_dashboard'))
+
     logbooks = conn.execute('SELECT * FROM logbooks WHERE placement_id = ? ORDER BY week_number ASC', (placement['id'],)).fetchall()
     existing_eval = conn.execute('SELECT * FROM evaluations WHERE placement_id = ?', (placement['id'],)).fetchone()
 
