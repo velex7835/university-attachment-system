@@ -62,32 +62,15 @@
         </div>
     </div>
 
-    <!-- Supervisor & Evaluation Token Details -->
-    <div style="background: #fff; border-radius: var(--radius-sm); padding: 1rem; border: 1px solid #bae6fd; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.88rem;">
+    <!-- Active Placement Details -->
+    <div style="background: #fff; border-radius: var(--radius-sm); padding: 1rem; border: 1px solid #bae6fd; font-size: 0.88rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
         <div>
             <div><strong>Field Supervisor:</strong> {{ placement.supervisor_name }} ({{ placement.supervisor_title or 'Supervisor' }})</div>
-            <div><strong>Supervisor Email:</strong> <code>{{ placement.supervisor_email }}</code> | Phone: {{ placement.supervisor_phone }}</div>
-            <div><strong>Attachment Duration:</strong> {{ placement.start_date }} to {{ placement.end_date }}</div>
+            <div><strong>Supervisor Email:</strong> <code>{{ placement.supervisor_email }}</code></div>
         </div>
-
-        <div style="background: #ecfdf5; padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid #6ee7b7;">
-            <div style="font-size: 0.8rem; font-weight: 800; color: #047857; text-transform: uppercase; margin-bottom: 0.3rem;">
-                ✉️ FIELD SUPERVISOR EVALUATION DISPATCH STATUS
-            </div>
-            {% if final_grade and final_grade.supervisor_score > 0 %}
-                <div style="color: #047857; font-weight: 700; font-size: 0.9rem;">
-                    ✓ Evaluation Completed & Sealed by Supervisor (Score: {{ final_grade.supervisor_score }}/50%)
-                </div>
-            {% else %}
-                <div style="font-size: 0.85rem; color: #065f46; margin-bottom: 0.5rem;">
-                    Official access link dispatched directly to: <strong>{{ placement.supervisor_email }}</strong>
-                </div>
-                <form method="POST" action="{{ url_for('notify_supervisor') }}">
-                    <button type="submit" class="btn btn-success btn-sm">
-                        ✉️ Resend Access Notice Email to Supervisor
-                    </button>
-                </form>
-            {% endif %}
+        <div>
+            <div><strong>Supervisor Phone:</strong> {{ placement.supervisor_phone }}</div>
+            <div><strong>Attachment Duration:</strong> {{ placement.start_date }} to {{ placement.end_date }}</div>
         </div>
     </div>
 </div>
