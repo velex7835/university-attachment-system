@@ -14,21 +14,6 @@
 </head>
 <body>
 
-    <!-- Capstone Presentation Quick Switcher -->
-    <div class="demo-switcher-bar">
-        <div>
-            ⚡ <strong>Capstone Panel Quick Switcher:</strong> Direct Role Presets:
-        </div>
-        <div class="demo-btn-group">
-            <a href="{{ url_for('quick_login', role_type='student_pending') }}" class="demo-btn" style="background:#f59e0b;" title="Fresh Placement Pending Approval">🆕 Kevin (Pending Placement)</a>
-            <a href="{{ url_for('quick_login', role_type='student_active') }}" class="demo-btn" style="background:#3b82f6;" title="Active Placement at KCB Bank">🎓 Mercy (Active Logbook)</a>
-            <a href="{{ url_for('quick_login', role_type='student_cleared') }}" class="demo-btn" style="background:#10b981;" title="Graded Student 89.2% A">🎓 Dennis (Graded 89.2%)</a>
-            <a href="{{ url_for('quick_login', role_type='supervisor_eval') }}" class="demo-btn" style="background:#8b5cf6;" title="Passwordless External Supervisor Token Evaluation Link">💼 Field Supervisor Token Portal</a>
-            <a href="{{ url_for('quick_login', role_type='coordinator') }}" class="demo-btn" style="background:#0d9488;" title="GIS Map & Grading Dashboard">🏛️ Coordinator (GIS Map & Grades)</a>
-            <a href="{{ url_for('verify_letter') }}" class="demo-btn" style="background:#475569;">🔍 Verify Recommendation Letter</a>
-        </div>
-    </div>
-
     <!-- Navbar -->
     <nav class="navbar">
         <a href="{{ url_for('index') }}" class="navbar-brand">
@@ -87,10 +72,31 @@
     <!-- Footer -->
     <footer class="footer">
         <p>&copy; 2026 Industrial Attachment & Internship Management System • Capstone National University, Kenya</p>
-        <p style="font-size: 0.78rem; margin-top: 0.25rem; color: #475569;">
-            GIS Interactive Deployment Engine & Token-Authenticated Field Supervisor Portal • Capstone Defense Edition
+        <p style="font-size: 0.78rem; margin-top: 0.25rem; color: #a7f3d0;">
+            GIS Interactive Deployment Engine & Token-Authenticated Field Supervisor Portal
         </p>
     </footer>
+
+    <!-- Floating Demo Switcher Trigger Button & Hidden Popover Drawer -->
+    <div class="demo-fab-container">
+        <button class="demo-fab-btn" id="demoFabBtn" title="Toggle Demo Role Presets">
+            ⚡ Quick Roles
+        </button>
+        <div class="demo-fab-drawer" id="demoFabDrawer">
+            <div class="demo-drawer-header">
+                <strong>⚡ Capstone Presentation Presets</strong>
+                <button class="btn-sm" id="demoDrawerClose" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="demo-drawer-links">
+                <a href="{{ url_for('quick_login', role_type='student_pending') }}" class="demo-drawer-link" style="border-left-color: #f59e0b;">🆕 Kevin (Pending Placement)</a>
+                <a href="{{ url_for('quick_login', role_type='student_active') }}" class="demo-drawer-link" style="border-left-color: #0891b2;">🎓 Mercy (Active Logbook)</a>
+                <a href="{{ url_for('quick_login', role_type='student_cleared') }}" class="demo-drawer-link" style="border-left-color: #059669;">🎓 Dennis (Graded 89.2% A)</a>
+                <a href="{{ url_for('quick_login', role_type='supervisor_eval') }}" class="demo-drawer-link" style="border-left-color: #8b5cf6;">💼 Passwordless Supervisor Portal</a>
+                <a href="{{ url_for('quick_login', role_type='coordinator') }}" class="demo-drawer-link" style="border-left-color: #0d9488;">🏛️ Coordinator (GIS Map & Grades)</a>
+                <a href="{{ url_for('verify_letter') }}" class="demo-drawer-link" style="border-left-color: #475569;">🔍 Verify Letter QR Code</a>
+            </div>
+        </div>
+    </div>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_scripts %}{% endblock %}

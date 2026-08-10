@@ -3,7 +3,34 @@
 document.addEventListener('DOMContentLoaded', () => {
     initModals();
     initLeafletMap();
+    initDemoFab();
 });
+
+// Floating Demo FAB Drawer Handler
+function initDemoFab() {
+    const fabBtn = document.getElementById('demoFabBtn');
+    const drawer = document.getElementById('demoFabDrawer');
+    const closeBtn = document.getElementById('demoDrawerClose');
+
+    if (fabBtn && drawer) {
+        fabBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            drawer.classList.toggle('active');
+        });
+    }
+
+    if (closeBtn && drawer) {
+        closeBtn.addEventListener('click', () => {
+            drawer.classList.remove('active');
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (drawer && drawer.classList.contains('active') && !drawer.contains(e.target) && e.target !== fabBtn) {
+            drawer.classList.remove('active');
+        }
+    });
+}
 
 // Modal Handler
 function initModals() {

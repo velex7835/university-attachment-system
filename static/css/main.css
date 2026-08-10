@@ -457,36 +457,90 @@ a:hover {
     border: 1px solid var(--border-color);
 }
 
-/* DEMO SWITCHER BAR */
-.demo-switcher-bar {
-    background: linear-gradient(135deg, #022c22, #064e3b);
-    color: #a7f3d0;
-    padding: 0.65rem 1.75rem;
-    font-size: 0.82rem;
+/* FLOATING DEMO FAB WIDGET (Bottom Right Corner) */
+.demo-fab-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+}
+
+.demo-fab-btn {
+    background: linear-gradient(135deg, #059669, #0891b2);
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius-full);
+    font-weight: 800;
+    font-size: 0.85rem;
+    box-shadow: 0 10px 20px rgba(5, 150, 105, 0.4);
+    cursor: pointer;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid rgba(52, 211, 153, 0.2);
-}
-
-.demo-btn-group {
-    display: flex;
     gap: 0.5rem;
-    flex-wrap: wrap;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.demo-btn {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    padding: 0.25rem 0.65rem;
+.demo-fab-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 14px 28px rgba(5, 150, 105, 0.5);
+}
+
+.demo-fab-drawer {
+    display: none;
+    position: absolute;
+    bottom: 50px;
+    right: 0;
+    width: 310px;
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 1.1rem;
+    box-shadow: 0 20px 30px rgba(2, 44, 34, 0.3);
+    border: 2px solid var(--border-color);
+}
+
+.demo-fab-drawer.active {
+    display: block;
+    animation: popUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes popUp {
+    from { opacity: 0; transform: translateY(15px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.demo-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.88rem;
+    color: var(--dark-900);
+}
+
+.demo-drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.demo-drawer-link {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    background: #f8fafc;
     border-radius: var(--radius-sm);
-    font-size: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 700;
+    color: var(--dark-900);
+    border-left: 4px solid var(--primary);
     transition: background 0.2s ease;
 }
-.demo-btn:hover {
-    background: var(--primary);
-    color: #fff;
+
+.demo-drawer-link:hover {
+    background: var(--primary-light);
+    color: var(--primary-hover);
 }
 
 /* MAP CONTAINER */
