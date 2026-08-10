@@ -74,10 +74,19 @@
             <div style="font-size: 0.78rem; font-weight: 800; color: #854d0e; text-transform: uppercase; margin-bottom: 0.2rem;">
                 🔑 Field Supervisor Passwordless Token Link:
             </div>
-            <div style="font-size: 0.82rem; font-family: monospace; color: #3b82f6; word-break: break-all;">
+            <div style="font-size: 0.82rem; font-family: monospace; color: #059669; word-break: break-all; margin-bottom: 0.5rem;">
                 {{ request.host_url.rstrip('/') }}/evaluate/{{ placement.eval_token }}
             </div>
-            <small style="color: #713f12;">Share this secure link with your field supervisor for online evaluation.</small>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <form method="POST" action="{{ url_for('notify_supervisor') }}">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        ✉️ Send Access Email to Supervisor
+                    </button>
+                </form>
+                <a href="{{ url_for('evaluate_supervisor', eval_token=placement.eval_token) }}" target="_blank" class="btn btn-outline btn-sm" style="border-color: #059669; color: #059669;">
+                    👁️ Preview Portal
+                </a>
+            </div>
         </div>
     </div>
 </div>

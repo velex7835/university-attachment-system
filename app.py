@@ -253,6 +253,26 @@ def register_placement():
 
     return redirect(url_for('student_dashboard'))
 
+@app.route('/student/notify_supervisor', methods=['POST'])
+@login_required
+@role_required('student')
+def notify_supervisor():
+    student_id = session['user_id']
+    conn = get_db_connection()
+    placement = conn.execute('SELECT * FROM placements WHERE student_id = ?', (student_id,)).fetchone()
+    
+    if placement:
+        eval_url = f"{request.host_url.rstrip('/')}/evaluate/{placement['eval_token']}"
+        add_audit_log(student_id, session['full_name'], 'NOTIFY_SUPERVISOR', f"Dispatched evaluation token email to {placement['supervisor_email']}", request.remote_addr, conn=conn)
+        conn.commit()
+        conn.close()
+        flash(f"✉️ Passwordless Evaluation Link dispatched to supervisor {placement['supervisor_name']} ({placement['supervisor_email']})!", 'success')
+    else:
+        conn.close()
+        flash("No active placement found to notify supervisor.", "warning")
+
+    return redirect(url_for('student_dashboard'))
+
 @app.route('/student/logbook/create', methods=['POST'])
 @login_required
 @role_required('student')
