@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import csv
 import io
 import uuid
@@ -218,24 +219,37 @@ def register_placement():
     eval_token = f"EVAL-TOKEN-{uuid.uuid4().hex[:8].upper()}"
 
     conn = get_db_connection()
-    try:
+    existing_p = conn.execute('SELECT * FROM placements WHERE student_id = ?', (student_id,)).fetchone()
+
+    if existing_p:
         conn.execute('''
-            INSERT INTO placements (student_id, company_name, company_address, city, latitude, longitude, industry_sector, start_date, end_date, supervisor_name, supervisor_email, supervisor_phone, supervisor_title, status, letter_ref_no, eval_token)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
-        ''', (student_id, company_name, company_address, city, lat, lon, industry_sector, start_date, end_date, supervisor_name, supervisor_email, supervisor_phone, supervisor_title, letter_ref_no, eval_token))
+            UPDATE placements
+            SET company_name = ?, company_address = ?, city = ?, latitude = ?, longitude = ?, industry_sector = ?, start_date = ?, end_date = ?, supervisor_name = ?, supervisor_email = ?, supervisor_phone = ?, supervisor_title = ?, status = 'pending'
+            WHERE student_id = ?
+        ''', (company_name, company_address, city, lat, lon, industry_sector, start_date, end_date, supervisor_name, supervisor_email, supervisor_phone, supervisor_title, student_id))
         
-        # Initialize empty final grade record
-        p_id = conn.execute('SELECT last_insert_rowid()').fetchone()[0]
-        conn.execute('INSERT INTO final_grades (placement_id) VALUES (?)', (p_id,))
-        
-        add_audit_log(student_id, session['full_name'], 'REGISTER_PLACEMENT', f"Submitted placement application for {company_name} ({city})", request.remote_addr, conn=conn)
+        add_audit_log(student_id, session['full_name'], 'UPDATE_PLACEMENT', f"Updated placement application for {company_name} ({city})", request.remote_addr, conn=conn)
         conn.commit()
-        flash('Attachment placement details submitted successfully! Awaiting Coordinator verification.', 'success')
-    except sqlite3.IntegrityError:
-        conn.rollback()
-        flash('You have already registered a placement application.', 'warning')
-    finally:
         conn.close()
+        flash('Attachment placement details updated successfully! Awaiting Coordinator verification.', 'success')
+    else:
+        try:
+            conn.execute('''
+                INSERT INTO placements (student_id, company_name, company_address, city, latitude, longitude, industry_sector, start_date, end_date, supervisor_name, supervisor_email, supervisor_phone, supervisor_title, status, letter_ref_no, eval_token)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
+            ''', (student_id, company_name, company_address, city, lat, lon, industry_sector, start_date, end_date, supervisor_name, supervisor_email, supervisor_phone, supervisor_title, letter_ref_no, eval_token))
+            
+            p_id = conn.execute('SELECT last_insert_rowid()').fetchone()[0]
+            conn.execute('INSERT INTO final_grades (placement_id) VALUES (?)', (p_id,))
+            
+            add_audit_log(student_id, session['full_name'], 'REGISTER_PLACEMENT', f"Submitted placement application for {company_name} ({city})", request.remote_addr, conn=conn)
+            conn.commit()
+            flash('Attachment placement details submitted successfully! Awaiting Coordinator verification.', 'success')
+        except sqlite3.IntegrityError:
+            conn.rollback()
+            flash('Error saving placement application. Please try again.', 'danger')
+        finally:
+            conn.close()
 
     return redirect(url_for('student_dashboard'))
 
