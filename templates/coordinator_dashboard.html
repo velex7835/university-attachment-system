@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block title %}University Coordinator Console & GIS Map{% endblock %}
+
+{% block content %}
+<!-- Header Banner -->
+<div class="card" style="background: linear-gradient(135deg, var(--dark-900), #0f172a); color: #fff; padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #93c5fd; font-weight: 700; margin-bottom: 0.3rem;">
+                UNIVERSITY ATTACHMENT COORDINATOR CONSOLE
+            </div>
+            <h1 style="color: #fff; font-size: 2.2rem; font-weight: 800;">
+                Field Placement GIS Map & Weighted Grading Engine
+            </h1>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 0.25rem;">
+                Real-time geographical tracking, logbook verification, external supervisor evaluation tracking, and CSV grading export.
+            </p>
+        </div>
+
+        <div>
+            <a href="{{ url_for('export_grades_csv') }}" class="btn btn-success">
+                📥 Export Class Grades CSV
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card stat-accent">
+        <div>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">Total Assigned Students</div>
+        </div>
+        <div class="stat-icon" style="color: var(--accent);">🎓</div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div>
+            <div class="stat-value" style="color: var(--warning);">{{ pending_placements }}</div>
+            <div class="stat-label">Pending Approval</div>
+        </div>
+        <div class="stat-icon" style="color: var(--warning); background: var(--warning-light);">⏳</div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div>
+            <div class="stat-value" style="color: var(--success);">{{ approved_placements }}</div>
+            <div class="stat-label">Approved & Deployed</div>
+        </div>
+        <div class="stat-icon" style="color: var(--success); background: var(--success-light);">✓</div>
+    </div>
+
+    <div class="stat-card stat-primary">
+        <div>
+            <div class="stat-value" style="color: var(--primary);">{{ evaluated_count }}</div>
+            <div class="stat-label">Evaluated Supervisors</div>
+        </div>
+        <div class="stat-icon" style="color: var(--primary); background: var(--primary-light);">💼</div>
+    </div>
+</div>
+
+<!-- Leaflet.js Interactive GIS Deployment Map -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>🗺️ Kenya Student Deployment GIS Map</span>
+        </h3>
+        <span style="font-size: 0.85rem; color: var(--gray-500);">Interactive Pinpoints Across Kenyan Towns</span>
+    </div>
+
+    <div id="attachmentMap"></div>
+</div>
+
+<!-- Pending Placement Applications Queue -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>📋 Student Placement Applications & Approvals</span>
+        </h3>
+        <input type="text" id="tableSearch" class="form-control" placeholder="Search student name, company, city..." style="width: 250px;">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table data-table">
+            <thead>
+                <tr>
+                    <th>Student Details</th>
+                    <th>Company / Host Organization</th>
+                    <th>Kenyan City / Sector</th>
+                    <th>Field Supervisor</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in placements %}
+                <tr>
+                    <td>
+                        <strong style="color: var(--dark-900); font-size: 0.98rem;">{{ p.student_name }}</strong>
+                        <div style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">{{ p.student_id_num }}</div>
+                        <div style="font-size: 0.78rem; color: var(--gray-500);">{{ p.degree_program }}</div>
+                    </td>
+
+                    <td>
+                        <strong style="color: var(--dark-900);">{{ p.company_name }}</strong>
+                        <div style="font-size: 0.82rem; color: var(--gray-500);">{{ p.company_address }}</div>
+                    </td>
+
+                    <td>
+                        <span style="font-weight: 700; color: var(--secondary);">📍 {{ p.city }}</span>
+                        <div style="font-size: 0.78rem; color: var(--gray-500);">{{ p.industry_sector }}</div>
+                    </td>
+
+                    <td style="font-size: 0.85rem;">
+                        <strong>{{ p.supervisor_name }}</strong>
+                        <div style="font-size: 0.78rem; color: var(--gray-500);">{{ p.supervisor_email }}</div>
+                    </td>
+
+                    <td style="font-size: 0.8rem; color: var(--gray-500); white-space: nowrap;">
+                        {{ p.start_date }} to {{ p.end_date }}
+                    </td>
+
+                    <td>
+                        {% if p.status == 'approved' %}
+                            <span class="badge badge-approved">✓ APPROVED</span>
+                        {% elif p.status == 'rejected' %}
+                            <span class="badge badge-rejected">❌ REJECTED</span>
+                        {% else %}
+                            <span class="badge badge-pending">⏳ PENDING</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if p.status == 'pending' %}
+                            <div style="display: flex; gap: 0.35rem;">
+                                <button class="btn btn-success btn-sm"
+                                        data-modal-target="placementActionModal"
+                                        data-placement-id="{{ p.id }}"
+                                        data-student-name="{{ p.student_name }}"
+                                        data-action="approve">
+                                    ✓ Approve
+                                </button>
+
+                                <button class="btn btn-danger btn-sm"
+                                        data-modal-target="placementActionModal"
+                                        data-placement-id="{{ p.id }}"
+                                        data-student-name="{{ p.student_name }}"
+                                        data-action="reject">
+                                    ❌ Reject
+                                </button>
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('verify_letter', letter_ref_no=p.letter_ref_no) }}" class="btn btn-outline btn-sm" target="_blank">
+                                🔍 Letter Ref
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pending Logbooks Verification Queue -->
+{% if pending_logbooks %}
+<div class="card" style="border-left: 5px solid var(--warning);">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>⏳ Weekly Logbooks Awaiting Coordinator Verification ({{ pending_logbooks|length }})</span>
+        </h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student & Company</th>
+                    <th>Week No.</th>
+                    <th>Submitted Tasks & Technical Work</th>
+                    <th>Skills Acquired</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in pending_logbooks %}
+                <tr>
+                    <td>
+                        <strong>{{ log.student_name }}</strong> ({{ log.student_id_num }})
+                        <div style="font-size: 0.8rem; color: var(--primary);">{{ log.company_name }}</div>
+                    </td>
+                    <td><strong style="color: var(--primary);">Week {{ log.week_number }}</strong></td>
+                    <td style="font-size: 0.88rem;">{{ log.task_summary }}</td>
+                    <td style="font-size: 0.85rem; color: var(--dark-700);">{{ log.skills_acquired }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.35rem;">
+                            <form method="POST" action="{{ url_for('verify_logbook', logbook_id=log.id) }}">
+                                <input type="hidden" name="action" value="verify">
+                                <button type="submit" class="btn btn-success btn-sm">✓ Verify</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('verify_logbook', logbook_id=log.id) }}">
+                                <input type="hidden" name="action" value="revision">
+                                <button type="submit" class="btn btn-danger btn-sm">⚠️ Revision</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Class Final Weighted Grading Sheet (Logbooks 30% + Field Supervisor 50% + Defense 20%) -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>⚖️ Class Final Weighted Score Sheet & Grade Calculation</span>
+        </h3>
+        <span style="font-size: 0.85rem; color: var(--gray-500);">Logbooks (30%) + Supervisor Eval (50%) + Oral Defense (20%)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Student Name & Reg No</th>
+                    <th>Company</th>
+                    <th>Logbook Score (30%)</th>
+                    <th>External Supervisor Score (50%)</th>
+                    <th>Oral Presentation Defense (20%)</th>
+                    <th>Total Weighted Score</th>
+                    <th>Grade</th>
+                    <th>Defense Grade Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in placements %}
+                <tr>
+                    <td>
+                        <strong>{{ p.student_name }}</strong>
+                        <div style="font-size: 0.8rem; color: var(--primary);">{{ p.student_id_num }}</div>
+                    </td>
+
+                    <td style="font-size: 0.88rem;">{{ p.company_name }} ({{ p.city }})</td>
+
+                    <td>
+                        <strong>{{ p.logbook_score or 0.0 }} / 30%</strong>
+                    </td>
+
+                    <td>
+                        {% if p.eval_score is not none %}
+                            <span style="color: var(--success); font-weight: 700;">{{ p.supervisor_score or 0.0 }} / 50%</span>
+                            <div style="font-size: 0.75rem; color: var(--gray-500);">(Raw score: {{ p.eval_score }}/100)</div>
+                        {% else %}
+                            <span style="color: var(--warning); font-size: 0.82rem;">⏳ Awaiting External Supervisor Token Link</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>{{ p.defense_score or 0.0 }} / 20%</strong>
+                    </td>
+
+                    <td>
+                        <strong style="font-size: 1.1rem; color: var(--dark-900); font-family: 'Outfit';">
+                            {{ p.total_weighted_grade or 0.0 }}%
+                        </strong>
+                    </td>
+
+                    <td>
+                        {% if p.letter_grade == 'A' %}
+                            <span class="badge badge-verified" style="font-weight: 900;">A</span>
+                        {% elif p.letter_grade == 'B' %}
+                            <span class="badge badge-approved">B</span>
+                        {% elif p.letter_grade == 'Pending' %}
+                            <span class="badge badge-pending">PENDING</span>
+                        {% else %}
+                            <span class="badge" style="background:#e2e8f0; color:#334155;">{{ p.letter_grade }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <button class="btn btn-outline btn-sm"
+                                data-modal-target="defenseGradeModal"
+                                data-placement-id="{{ p.id }}"
+                                data-student-name="{{ p.student_name }}"
+                                data-action="defense">
+                            ✏️ Grade Defense (20%)
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Placement Approval/Rejection -->
+<div class="modal-backdrop" id="placementActionModal">
+    <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+            <h3 style="font-size: 1.2rem; color: var(--dark-900);">Placement Approval Action</h3>
+            <button type="button" data-modal-close style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--gray-500); margin-bottom: 1rem;">
+            Actioning placement request for <strong class="modal-student-name" style="color: var(--primary);">Student</strong>.
+        </p>
+
+        <form method="POST" action="">
+            <input type="hidden" name="action" value="approve">
+
+            <div class="reject-feedback-group" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Rejection Reason / Feedback *</label>
+                    <textarea name="feedback" class="form-control" rows="3" placeholder="Explain why the placement details need correction..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancel</button>
+                <button type="submit" class="btn btn-primary">Confirm Action</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Grade Defense Score -->
+<div class="modal-backdrop" id="defenseGradeModal">
+    <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+            <h3 style="font-size: 1.2rem; color: var(--dark-900);">Grade Presentation Defense</h3>
+            <button type="button" data-modal-close style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--gray-500); margin-bottom: 1rem;">
+            Grading oral attachment presentation defense for <strong class="modal-student-name" style="color: var(--primary);">Student</strong>.
+        </p>
+
+        <form method="POST" action="">
+            <div class="form-group">
+                <label class="form-label">Oral Presentation / Defense Score (Out of 20%) *</label>
+                <input type="number" step="0.5" min="0" max="20" name="defense_score" class="form-control" placeholder="e.g. 18.0" required>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Defense Grade</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

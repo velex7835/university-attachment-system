@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Attachment Recommendation Letter{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 1.5rem auto;">
+    <div class="card" style="text-align: center; padding: 2rem;">
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff; margin: 0 auto 0.75rem auto;">
+            🔍
+        </div>
+        <h2 style="font-size: 1.6rem; color: var(--dark-900);">Recommendation Letter Verification Portal</h2>
+        <p style="font-size: 0.9rem; color: var(--gray-500); margin-top: 0.25rem; margin-bottom: 1.5rem;">
+            Verify the authenticity of any university attachment recommendation letter by scanning its QR Code or entering its reference number.
+        </p>
+
+        <form method="POST" action="{{ url_for('verify_letter') }}" style="max-width: 480px; margin: 0 auto; display: flex; gap: 0.6rem;">
+            <input type="text" name="letter_ref_no" class="form-control" placeholder="Enter Ref Code e.g. REF-2026-ATTACH-..." value="{{ letter_ref_no or '' }}" required style="font-family: monospace;">
+            <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Verify Letter ➔</button>
+        </form>
+    </div>
+
+    {% if letter_ref_no %}
+        {% if is_valid %}
+            <div class="card" style="border: 2px solid var(--success); background: #f0fdf4; padding: 2rem;">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--success-light); color: #065f46; border: 1.5.px solid #6ee7b7; padding: 0.5rem 1.25rem; border-radius: var(--radius-full); font-weight: 800; font-size: 1.05rem;">
+                        ✓ OFFICIAL & VERIFIED UNIVERSITY LETTER
+                    </div>
+                </div>
+
+                <div style="background: #fff; border-radius: var(--radius-md); padding: 1.5rem; border: 1px solid #bbf7d0; font-size: 0.92rem;">
+                    <h3 style="color: var(--dark-900); font-size: 1.4rem; font-weight: 800; text-align: center; margin-bottom: 1rem;">
+                        {{ student.full_name }}
+                    </h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                        <div><strong>Student Registration No:</strong> {{ student.student_id_num }}</div>
+                        <div><strong>Degree Program:</strong> {{ student.degree_program }}</div>
+                        <div><strong>Approved Host Company:</strong> {{ placement.company_name }}</div>
+                        <div><strong>Placement City:</strong> {{ placement.city }}, Kenya</div>
+                        <div><strong>Attachment Dates:</strong> {{ placement.start_date }} to {{ placement.end_date }}</div>
+                        <div><strong>Letter Ref Code:</strong> <code>{{ placement.letter_ref_no }}</code></div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card" style="border: 2px solid var(--danger); background: var(--danger-light); text-align: center; padding: 2rem;">
+                <div style="font-size: 3rem; margin-bottom: 0.5rem;">❌</div>
+                <h3 style="color: #991b1b; font-size: 1.5rem; font-weight: 800;">UNVERIFIED RECOMMENDATION LETTER</h3>
+                <p style="font-size: 0.95rem; color: #7f1d1d; margin-top: 0.5rem;">
+                    Reference code <code>{{ letter_ref_no }}</code> was not found or has not been approved by the University Directorate of Attachments.
+                </p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

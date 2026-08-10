@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Industrial Attachment System{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin: 2rem 0 3rem 0;">
+    <div style="display: inline-block; padding: 0.35rem 1rem; background: var(--primary-light); color: var(--primary); border-radius: var(--radius-full); font-weight: 700; font-size: 0.85rem; margin-bottom: 1rem;">
+        🇰🇪 KENYA UNIVERSITY INDUSTRIAL ATTACHMENT PLATFORM
+    </div>
+    <h1 style="font-size: 2.75rem; font-weight: 800; color: var(--dark-900); margin-bottom: 1rem; line-height: 1.2;">
+        Industrial Attachment & Internship Management System
+    </h1>
+    <p style="font-size: 1.15rem; color: var(--gray-500); max-width: 780px; margin: 0 auto 2rem auto; line-height: 1.6;">
+        Bridging University Coordinators, Deployed Students, and Industry Field Supervisors. 
+        Featuring time-locked digital logbooks, token-based passwordless evaluation portals, GIS deployment mapping, and ReportLab recommendation letter generation.
+    </p>
+
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 0.8rem 1.8rem; font-size: 1rem;">
+            Access Student & Staff Portal 🚀
+        </a>
+        <a href="{{ url_for('quick_login', role_type='supervisor_eval') }}" class="btn btn-outline" style="padding: 0.8rem 1.8rem; font-size: 1rem;">
+            Field Supervisor Passwordless Link 💼
+        </a>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 3rem;">
+    <div class="card" style="margin-bottom: 0;">
+        <div class="stat-icon" style="background: var(--primary-light); color: var(--primary);">📝</div>
+        <h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 700;">Placement Approval</h3>
+        <p style="font-size: 0.9rem; color: var(--gray-500); line-height: 1.5;">
+            Students register host organization details in Kenya. Upon coordinator approval, official ReportLab PDF Recommendation Letters are generated automatically with verification QR Codes.
+        </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="stat-icon" style="background: var(--success-light); color: var(--success);">📅</div>
+        <h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 700;">Time-Locked Digital Logbook</h3>
+        <p style="font-size: 0.9rem; color: var(--gray-500); line-height: 1.5;">
+            Students record weekly technical tasks, tools used, and acquired competencies. Submissions are timestamped to prevent backdating.
+        </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="stat-icon" style="background: #fef3c7; color: #d97706;">💼</div>
+        <h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 700;">Passwordless Supervisor Portal</h3>
+        <p style="font-size: 0.9rem; color: var(--gray-500); line-height: 1.5;">
+            Industry field supervisors receive a secure cryptographic token link via email to grade student performance (Punctuality, Technical Competency, Teamwork, Initiative) without creating an account!
+        </p>
+    </div>
+
+    <div class="card" style="margin-bottom: 0;">
+        <div class="stat-icon" style="background: #e0e7ff; color: #4338ca;">🗺️</div>
+        <h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 700;">GIS Deployment Map</h3>
+        <p style="font-size: 0.9rem; color: var(--gray-500); line-height: 1.5;">
+            Interactive Leaflet.js map pinpointing deployed student positions across Kenyan towns (Nairobi, Mombasa, Kisumu, Nakuru, Eldoret) alongside weighted grade scoring (Logbook 30%, Supervisor 50%, Defense 20%).
+        </p>
+    </div>
+</div>
+
+<div class="card" style="background: linear-gradient(135deg, var(--dark-900), var(--dark-800)); color: #fff; padding: 2.2rem; text-align: center;">
+    <h2 style="color: #fff; font-size: 1.75rem; margin-bottom: 0.75rem;">Capstones & Panel Defense Demonstration</h2>
+    <p style="color: #94a3b8; font-size: 0.95rem; max-width: 650px; margin: 0 auto 1.5rem auto;">
+        Use the top navigation quick switcher bar to experience pending placement verification, student weekly logbook logging, external supervisor evaluation, and Leaflet.js GIS mapping in real-time.
+    </p>
+    <a href="{{ url_for('login') }}" class="btn btn-primary">
+        Proceed to Portal Login 🔑
+    </a>
+</div>
+{% endblock %}

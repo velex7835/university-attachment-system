@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - Attachment Management System{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 3rem auto;">
+    <div class="card" style="padding: 2.2rem;">
+        <div style="text-align: center; margin-bottom: 1.75rem;">
+            <div style="width: 54px; height: 54px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; margin: 0 auto 1rem auto; color: #fff; box-shadow: var(--shadow-glow);">
+                🗺️
+            </div>
+            <h2 style="font-size: 1.6rem; color: var(--dark-900);">Portal Sign In</h2>
+            <p style="font-size: 0.88rem; color: var(--gray-500); margin-top: 0.25rem;">
+                Enter your university credentials to continue
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label class="form-label" for="username">Username or Registration No.</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="e.g. coordinator1 or student_demo" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem; padding: 0.75rem;">
+                Sign In to Account ➔
+            </button>
+        </form>
+    </div>
+
+    <!-- Credentials Reference Guide -->
+    <div class="card" style="background: #f8fafc; border-style: dashed;">
+        <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--dark-700); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+            💡 Seed Demo Accounts Cheat Sheet:
+        </h4>
+        <div style="font-size: 0.82rem; color: var(--gray-500); line-height: 1.6;">
+            <div>• <strong>University Coordinator:</strong> <code>coordinator1</code> / <code>password123</code></div>
+            <div>• <strong>Director of Attachments (Admin):</strong> <code>admin</code> / <code>admin123</code></div>
+            <div>• <strong>Fresh Student (Pending Placement):</strong> <code>student_demo</code> / <code>password123</code></div>
+            <div>• <strong>Active Student (KCB Bank Logbook):</strong> <code>student2</code> / <code>password123</code></div>
+            <div>• <strong>Cleared Student (Safaricom 89.2% A):</strong> <code>student1</code> / <code>password123</code></div>
+            <div>• <strong>Field Supervisor Passwordless Link:</strong> <code>/evaluate/EVAL-TOKEN-MERCY-8902</code></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

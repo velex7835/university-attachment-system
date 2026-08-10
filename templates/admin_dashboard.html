@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Admin Console{% endblock %}
+
+{% block content %}
+<div class="card" style="background: linear-gradient(135deg, var(--dark-900), #0f172a); color: #fff; padding: 2rem;">
+    <h1 style="color: #fff; font-size: 2.2rem; font-weight: 800;">
+        Attachment System Directorate Admin Dashboard
+    </h1>
+    <p style="font-size: 0.9rem; color: #94a3b8; margin-top: 0.25rem;">
+        User role management, session configurations, and security audit logs.
+    </p>
+</div>
+
+<!-- Registered Users -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>👥 System Registered Users</span>
+        </h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.full_name }}</strong></td>
+                    <td><code>{{ u.username }}</code></td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="role-pill role-{{ u.role }}">{{ u.role }}</span></td>
+                    <td>{{ u.department or 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Security Audit Log Feed -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>🛡️ Security & Action Audit Logs</span>
+        </h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table" style="font-size: 0.82rem;">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs %}
+                <tr>
+                    <td style="color: var(--gray-500);">{{ log.timestamp }}</td>
+                    <td><strong>{{ log.user_name or 'System' }}</strong></td>
+                    <td><span class="badge" style="background:#e2e8f0; color:#334155;">{{ log.action }}</span></td>
+                    <td>{{ log.details }}</td>
+                    <td style="color: var(--gray-500);">{{ log.ip_address }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

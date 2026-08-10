@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Attachment Portal{% endblock %}
+
+{% block content %}
+<!-- Student Header Banner -->
+<div class="card" style="background: linear-gradient(135deg, var(--dark-900), #1e3a8a); color: #fff; padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+            <div style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1px; color: #93c5fd; font-weight: 700; margin-bottom: 0.4rem;">
+                STUDENT ATTACHMENT & INTERNSHIP DASHBOARD
+            </div>
+            <h1 style="color: #fff; font-size: 2.2rem; font-weight: 800; margin-bottom: 0.4rem;">
+                {{ student.full_name }}
+            </h1>
+            <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.9rem; color: #cbd5e1;">
+                <span>🆔 <strong>Reg No:</strong> {{ student.student_id_num or 'N/A' }}</span>
+                <span>🎓 <strong>Program:</strong> {{ student.degree_program or 'N/A' }}</span>
+                <span>🏢 <strong>Department:</strong> {{ student.department or 'Computing & IT' }}</span>
+            </div>
+        </div>
+
+        <div style="text-align: right;">
+            <div style="font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin-bottom: 0.4rem;">
+                PLACEMENT VERIFICATION STATUS
+            </div>
+            {% if placement %}
+                {% if placement.status == 'approved' %}
+                    <span class="badge badge-approved" style="font-size: 1rem; padding: 0.5rem 1.25rem;">✓ APPROVED & DEPLOYED</span>
+                {% elif placement.status == 'rejected' %}
+                    <span class="badge badge-rejected" style="font-size: 1rem; padding: 0.5rem 1.25rem;">❌ REJECTED</span>
+                {% else %}
+                    <span class="badge badge-pending" style="font-size: 1rem; padding: 0.5rem 1.25rem;">⏳ PENDING VERIFICATION</span>
+                {% endif %}
+            {% else %}
+                <span class="badge badge-pending" style="font-size: 1rem; padding: 0.5rem 1.25rem;">NOT REGISTERED</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Active Approved Placement Details Card -->
+{% if placement and placement.status == 'approved' %}
+<div class="card" style="border-left: 5px solid var(--primary); background: #f0f9ff;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+            <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--dark-900);">
+                📍 Active Placement: {{ placement.company_name }}
+            </h3>
+            <p style="font-size: 0.92rem; color: var(--gray-500); margin-top: 0.2rem;">
+                {{ placement.company_address }}, {{ placement.city }}, Kenya • Industry Sector: <strong>{{ placement.industry_sector }}</strong>
+            </p>
+        </div>
+
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <a href="{{ url_for('download_intro_letter') }}" class="btn btn-primary">
+                📥 Download PDF Recommendation Letter
+            </a>
+            <a href="{{ url_for('preview_intro_letter') }}" class="btn btn-outline" style="border-color: var(--primary);">
+                👁️ View Recommendation Letter
+            </a>
+        </div>
+    </div>
+
+    <!-- Supervisor & Evaluation Token Details -->
+    <div style="background: #fff; border-radius: var(--radius-sm); padding: 1rem; border: 1px solid #bae6fd; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.88rem;">
+        <div>
+            <div><strong>Field Supervisor:</strong> {{ placement.supervisor_name }} ({{ placement.supervisor_title or 'Supervisor' }})</div>
+            <div><strong>Supervisor Email:</strong> <code>{{ placement.supervisor_email }}</code> | Phone: {{ placement.supervisor_phone }}</div>
+            <div><strong>Attachment Duration:</strong> {{ placement.start_date }} to {{ placement.end_date }}</div>
+        </div>
+
+        <div style="background: #fefce8; padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid #fde047;">
+            <div style="font-size: 0.78rem; font-weight: 800; color: #854d0e; text-transform: uppercase; margin-bottom: 0.2rem;">
+                🔑 Field Supervisor Passwordless Token Link:
+            </div>
+            <div style="font-size: 0.82rem; font-family: monospace; color: #3b82f6; word-break: break-all;">
+                {{ request.host_url.rstrip('/') }}/evaluate/{{ placement.eval_token }}
+            </div>
+            <small style="color: #713f12;">Share this secure link with your field supervisor for online evaluation.</small>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Pending or No Placement Registration Form -->
+{% if not placement or placement.status != 'approved' %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>📝 Submit Attachment Placement Details</span>
+        </h3>
+        <span style="font-size: 0.85rem; color: var(--gray-500);">For University Coordinator Verification</span>
+    </div>
+
+    {% if placement and placement.status == 'rejected' %}
+    <div class="alert alert-danger" style="margin-bottom: 1.5rem;">
+        <div>
+            <strong>❌ Previous Application Rejected:</strong> {{ placement.rejection_feedback }}
+            <p style="font-size: 0.85rem; margin-top: 0.2rem;">Please correct your host organization details below and resubmit.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if placement and placement.status == 'pending' %}
+    <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+        <div>
+            <strong>⏳ Verification in Progress:</strong> Your placement request for <strong>{{ placement.company_name }}</strong> ({{ placement.city }}) is currently under review by the University Attachment Coordinator.
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('register_placement') }}">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <div class="form-group">
+                <label class="form-label">Host Company / Organization Name *</label>
+                <input type="text" name="company_name" class="form-control" placeholder="e.g. Safaricom PLC or KCB Bank Group" value="{{ placement.company_name if placement else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Physical Address / Campus *</label>
+                <input type="text" name="company_address" class="form-control" placeholder="e.g. Waiyaki Way, HQ" value="{{ placement.company_address if placement else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kenyan City / Town *</label>
+                <select name="city" class="form-control" required>
+                    <option value="Nairobi" {% if placement and placement.city == 'Nairobi' %}selected{% endif %}>Nairobi</option>
+                    <option value="Mombasa" {% if placement and placement.city == 'Mombasa' %}selected{% endif %}>Mombasa</option>
+                    <option value="Kisumu" {% if placement and placement.city == 'Kisumu' %}selected{% endif %}>Kisumu</option>
+                    <option value="Nakuru" {% if placement and placement.city == 'Nakuru' %}selected{% endif %}>Nakuru</option>
+                    <option value="Eldoret" {% if placement and placement.city == 'Eldoret' %}selected{% endif %}>Eldoret</option>
+                    <option value="Thika" {% if placement and placement.city == 'Thika' %}selected{% endif %}>Thika</option>
+                    <option value="Nyeri" {% if placement and placement.city == 'Nyeri' %}selected{% endif %}>Nyeri</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Industry Sector *</label>
+                <input type="text" name="industry_sector" class="form-control" placeholder="e.g. Telecommunications, Software Engineering, Fintech" value="{{ placement.industry_sector if placement else 'Telecommunications & IT' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Attachment Start Date *</label>
+                <input type="date" name="start_date" class="form-control" value="{{ placement.start_date if placement else '2026-05-04' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Attachment End Date *</label>
+                <input type="date" name="end_date" class="form-control" value="{{ placement.end_date if placement else '2026-08-01' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Industry Field Supervisor Name *</label>
+                <input type="text" name="supervisor_name" class="form-control" placeholder="e.g. Eng. Daniel Kiptoo" value="{{ placement.supervisor_name if placement else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Supervisor Official Email *</label>
+                <input type="email" name="supervisor_email" class="form-control" placeholder="e.g. supervisor@company.co.ke" value="{{ placement.supervisor_email if placement else '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Supervisor Phone Number *</label>
+                <input type="text" name="supervisor_phone" class="form-control" placeholder="e.g. +254 722 000 111" value="{{ placement.supervisor_phone if placement else '+254 700 000 000' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Supervisor Job Title</label>
+                <input type="text" name="supervisor_title" class="form-control" placeholder="e.g. Head of Engineering" value="{{ placement.supervisor_title if placement else 'Field Mentor' }}">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+            Submit Placement Request for Approval ➔
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Digital Weekly Logbook Section -->
+{% if placement and placement.status == 'approved' %}
+
+<!-- Final Grade Summary Card (If graded) -->
+{% if final_grade and final_grade.total_weighted_grade > 0 %}
+<div class="card" style="background: linear-gradient(135deg, #065f46, #047857); color: #fff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: #a7f3d0; margin-bottom: 0.2rem;">
+                FINAL ATTACHMENT WEIGHTED SCORE
+            </div>
+            <h2 style="font-size: 2.2rem; font-weight: 800; color: #fff; font-family: 'Outfit';">
+                {{ final_grade.total_weighted_grade }}% — GRADE {{ final_grade.letter_grade }}
+            </h2>
+            <div style="font-size: 0.85rem; color: #d1fae5; margin-top: 0.2rem;">
+                Logbooks (30%): <strong>{{ final_grade.logbook_score }}%</strong> | Supervisor Assessment (50%): <strong>{{ final_grade.supervisor_score }}%</strong> | Oral Presentation Defense (20%): <strong>{{ final_grade.defense_score }}%</strong>
+            </div>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.15); padding: 0.8rem 1.5rem; border-radius: var(--radius-md); text-align: center; border: 1px solid rgba(255,255,255,0.2);">
+            <div style="font-size: 2rem; font-weight: 900; font-family: 'Outfit'; color: #fff;">{{ final_grade.letter_grade }}</div>
+            <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: #a7f3d0;">Official Grade</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Weekly Logbook Entry Form & History -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span>📖 Tamper-Proof Digital Weekly Logbook</span>
+        </h3>
+        <button class="btn btn-primary btn-sm" data-modal-target="addLogbookModal">
+            ✏️ Log Week {{ next_week }} Entry
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table data-table">
+            <thead>
+                <tr>
+                    <th>Week</th>
+                    <th>Dates</th>
+                    <th>Tasks & Technical Work Summary</th>
+                    <th>Skills Acquired</th>
+                    <th>Hours</th>
+                    <th>Verification Status</th>
+                    <th>Coordinator Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if logbooks %}
+                    {% for log in logbooks %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--primary); font-size: 1rem;">Week {{ log.week_number }}</strong>
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--gray-500); white-space: nowrap;">
+                            {{ log.start_date }} to {{ log.end_date }}
+                        </td>
+                        <td>
+                            <div style="font-size: 0.9rem; color: var(--dark-900); font-weight: 500;">
+                                {{ log.task_summary }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-size: 0.85rem; color: var(--dark-700);">
+                                {{ log.skills_acquired }}
+                            </div>
+                        </td>
+                        <td>
+                            <strong>{{ log.hours_logged }} hrs</strong>
+                        </td>
+                        <td>
+                            {% if log.status == 'verified' %}
+                                <span class="badge badge-verified">✓ VERIFIED</span>
+                            {% elif log.status == 'revision_requested' %}
+                                <span class="badge badge-revision_requested">⚠️ REVISION</span>
+                            {% else %}
+                                <span class="badge badge-submitted">⏳ SUBMITTED</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-size: 0.82rem; color: var(--gray-500);">
+                            {{ log.coordinator_feedback or 'Pending verification' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                            No weekly logbook entries recorded yet. Click <strong>"Log Week 1 Entry"</strong> to start logging your technical tasks!
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Logbook Entry -->
+<div class="modal-backdrop" id="addLogbookModal">
+    <div class="modal-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+            <h3 style="font-size: 1.2rem; color: var(--dark-900);">Log Weekly Attachment Tasks</h3>
+            <button type="button" data-modal-close style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        </div>
+
+        <form method="POST" action="{{ url_for('create_logbook') }}">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+                <div class="form-group">
+                    <label class="form-label">Week No.</label>
+                    <input type="number" name="week_number" class="form-control" value="{{ next_week }}" min="1" max="12" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="start_date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="end_date" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tasks & Technical Projects Completed *</label>
+                <textarea name="task_summary" class="form-control" rows="3" placeholder="Describe key engineering/IT tasks, tools used, and daily activities..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Skills & Knowledge Acquired *</label>
+                <input type="text" name="skills_acquired" class="form-control" placeholder="e.g. CISCO CLI configuration, PostgreSQL composite indexing, Linux bash scripts" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Technical Challenges Faced</label>
+                <input type="text" name="challenges_faced" class="form-control" placeholder="e.g. Resolving firewall rules or debugging REST API payloads">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hours Logged</label>
+                <input type="number" name="hours_logged" class="form-control" value="40" min="10" max="60">
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancel</button>
+                <button type="submit" class="btn btn-primary">Submit Weekly Logbook</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

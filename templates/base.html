@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}University Attachment & Internship System{% endblock %} | Capstone University</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    
+    <!-- Leaflet.js GIS OpenStreetMap CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Capstone Presentation Quick Switcher -->
+    <div class="demo-switcher-bar">
+        <div>
+            ⚡ <strong>Capstone Panel Quick Switcher:</strong> Direct Role Presets:
+        </div>
+        <div class="demo-btn-group">
+            <a href="{{ url_for('quick_login', role_type='student_pending') }}" class="demo-btn" style="background:#f59e0b;" title="Fresh Placement Pending Approval">🆕 Kevin (Pending Placement)</a>
+            <a href="{{ url_for('quick_login', role_type='student_active') }}" class="demo-btn" style="background:#3b82f6;" title="Active Placement at KCB Bank">🎓 Mercy (Active Logbook)</a>
+            <a href="{{ url_for('quick_login', role_type='student_cleared') }}" class="demo-btn" style="background:#10b981;" title="Graded Student 89.2% A">🎓 Dennis (Graded 89.2%)</a>
+            <a href="{{ url_for('quick_login', role_type='supervisor_eval') }}" class="demo-btn" style="background:#8b5cf6;" title="Passwordless External Supervisor Token Evaluation Link">💼 Field Supervisor Token Portal</a>
+            <a href="{{ url_for('quick_login', role_type='coordinator') }}" class="demo-btn" style="background:#0d9488;" title="GIS Map & Grading Dashboard">🏛️ Coordinator (GIS Map & Grades)</a>
+            <a href="{{ url_for('verify_letter') }}" class="demo-btn" style="background:#475569;">🔍 Verify Recommendation Letter</a>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <div class="logo-icon">🗺️</div>
+            <div>
+                <span>Attachment & Internship Portal</span>
+                <div style="font-size: 0.68rem; color: #94a3b8; font-weight: 400;">Capstone University Directorate of Industrial Field Placements</div>
+            </div>
+        </a>
+
+        <ul class="navbar-nav">
+            {% if session.get('user_id') %}
+                {% if session.get('user_role') == 'student' %}
+                    <li><a href="{{ url_for('student_dashboard') }}" class="nav-link">My Placement & Logbook</a></li>
+                {% elif session.get('user_role') == 'coordinator' %}
+                    <li><a href="{{ url_for('coordinator_dashboard') }}" class="nav-link">Coordinator Console & GIS Map</a></li>
+                {% elif session.get('user_role') == 'admin' %}
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Dashboard</a></li>
+                {% endif %}
+
+                <li class="user-badge">
+                    <span>👤 <strong>{{ current_user_name }}</strong></span>
+                    <span class="role-pill role-{{ current_user_role }}">{{ current_user_role }}</span>
+                </li>
+
+                <li>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="color: #fff; border-color: rgba(255,255,255,0.2);">
+                        Logout 🚪
+                    </a>
+                </li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Login to Portal 🔑</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {% if category == 'success' %}✅
+                        {% elif category == 'danger' %}❌
+                        {% elif category == 'warning' %}⚠️
+                        {% else %}ℹ️{% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Industrial Attachment & Internship Management System • Capstone National University, Kenya</p>
+        <p style="font-size: 0.78rem; margin-top: 0.25rem; color: #475569;">
+            GIS Interactive Deployment Engine & Token-Authenticated Field Supervisor Portal • Capstone Defense Edition
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
