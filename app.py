@@ -109,10 +109,6 @@ def quick_login(role_type):
         user = conn.execute('SELECT * FROM users WHERE username = "student2"').fetchone()
     elif role_type == 'student_pending':
         user = conn.execute('SELECT * FROM users WHERE username = "student_demo"').fetchone()
-    elif role_type == 'supervisor_eval':
-        conn.close()
-        # Direct passwordless link to Mercy Chebet's supervisor token evaluation portal!
-        return redirect(url_for('evaluate_supervisor', eval_token='EVAL-TOKEN-MERCY-8902'))
 
     conn.close()
 
